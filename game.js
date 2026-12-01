@@ -50,6 +50,24 @@
     state.transition = 0;
   }
 
+  function setupLevel(level) {
+    state.level = level;
+    state.scene = level === 1 ? 'LEVEL1' : 'LEVEL2';
+    state.time = level === 1 ? 180 : 150;
+    state.integrity = 3;
+    state.door.open = 0;
+    state.player.x = 115;
+    state.player.y = 465;
+    state.selected = 0;
+    state.gears = level === 1 ? [
+      { x: 340, y: 306, radius: 49, angle: Math.PI / 3, links: [1] },
+      { x: 500, y: 306, radius: 49, angle: -Math.PI / 3, links: [0, 2] },
+      { x: 660, y: 306, radius: 49, angle: Math.PI / 3, links: [1] }
+    ] : [];
+    state.tutorialStep = 0;
+    state.elapsed = 0;
+  }
+
   function playSound(kind) {
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio) return;
@@ -96,6 +114,7 @@
       state.player.x += dx / length * speed * dt;
       state.player.y += dy / length * speed * dt;
       if (dx) state.player.facing = Math.sign(dx);
+      if (state.level === 1) state.tutorialStep = Math.max(state.tutorialStep, 1);
     }
     state.player.x = Math.max(54, Math.min(W - 54, state.player.x));
     state.player.y = Math.max(90, Math.min(H - 58, state.player.y));
@@ -212,6 +231,7 @@
       });
     };
     propagate(state.selected, delta);
+    if (state.level === 1) state.tutorialStep = Math.max(state.tutorialStep, 2);
     playSound('gear');
   }
 
