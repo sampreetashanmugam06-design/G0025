@@ -53,8 +53,43 @@
     state.anim += dt;
   }
 
+  function drawVault() {
+    const wall = ctx.createLinearGradient(0, 0, 0, H);
+    wall.addColorStop(0, '#32271d');
+    wall.addColorStop(1, '#1a1511');
+    ctx.fillStyle = wall;
+    ctx.fillRect(0, 0, W, H);
+    for (let x = 20; x < W; x += 80) {
+      ctx.fillStyle = 'rgba(217, 171, 101, .025)';
+      ctx.fillRect(x, 0, 1, H);
+    }
+    ctx.fillStyle = '#18130f';
+    ctx.fillRect(20, 20, W - 40, H - 40);
+    ctx.strokeStyle = '#8d693d';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(29, 29, W - 58, H - 58);
+    ctx.strokeStyle = 'rgba(224, 180, 110, .18)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(36, 36, W - 72, H - 72);
+    for (let x = 47; x < W - 45; x += 38) {
+      for (const y of [47, H - 47]) {
+        ctx.beginPath();
+        ctx.arc(x, y, 2, 0, Math.PI * 2);
+        ctx.fillStyle = '#aa8351';
+        ctx.fill();
+      }
+    }
+    ctx.fillStyle = '#49331f';
+    ctx.fillRect(45, 547, W - 90, 2);
+    for (let x = 60; x < W - 60; x += 42) {
+      ctx.fillStyle = 'rgba(222, 169, 91, .08)';
+      ctx.fillRect(x, 550, 20, 2);
+    }
+  }
+
   function render() {
     ctx.clearRect(0, 0, W, H);
+    drawVault();
   }
 
   function frame(timestamp) {
