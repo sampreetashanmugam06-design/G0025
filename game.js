@@ -303,6 +303,39 @@
     ctx.fillText('THE LOWER CLOCKWORK IS WAKING…', W / 2, H / 2 + 23);
   }
 
+  function drawStartScreen() {
+    if (state.scene !== 'START') return;
+    ctx.fillStyle = 'rgba(17, 12, 9, .88)';
+    ctx.fillRect(38, 38, W - 76, H - 76);
+    ctx.strokeStyle = '#9b7543';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(51.5, 51.5, W - 103, H - 103);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#d9ae63';
+    ctx.font = '11px "DM Mono", monospace';
+    ctx.fillText('A CLOCKWORK PUZZLE / FIELD RECORD 025', W / 2, 119);
+    ctx.fillStyle = '#f1dfbf';
+    ctx.font = 'bold 42px Georgia';
+    ctx.fillText('Clockwork Doors', W / 2, 177);
+    ctx.fillStyle = '#c9baa1';
+    ctx.font = '14px "DM Sans", sans-serif';
+    ctx.fillText('Synchronize the clock faces. Release the vault.', W / 2, 213);
+    ctx.fillStyle = '#d9c8a9';
+    ctx.font = '11px "DM Mono", monospace';
+    ctx.fillText('LEVEL I  /  3 COUPLED CLOCKS  /  A GUIDED FIRST LOCK', W / 2, 274);
+    ctx.fillText('LEVEL II  /  5 INTERLOCKED CLOCKS  /  PENDULUMS & STEAM', W / 2, 300);
+    ctx.fillStyle = '#9c8b73';
+    ctx.font = '10px "DM Mono", monospace';
+    ctx.fillText('WASD / ARROWS MOVE     CLICK CLOCK TO TURN CCW     Q / E ROTATE', W / 2, 365);
+    ctx.fillText('RIGHT-CLICK CLOCK TO TURN CW     R RESTARTS THE CHAMBER', W / 2, 390);
+    ctx.fillStyle = '#edca79';
+    ctx.font = 'bold 12px "DM Mono", monospace';
+    ctx.fillText('CLICK ANYWHERE OR PRESS ENTER TO WIND UP', W / 2, 461);
+    ctx.fillStyle = '#927243';
+    ctx.font = '10px Georgia';
+    ctx.fillText('NO TWO TICKS ALIKE', W / 2, 494);
+  }
+
   function drawPlayer() {
     const p = state.player;
     ctx.save();
@@ -483,11 +516,16 @@
     drawPlayer();
     drawTutorial();
     drawTransition();
+    drawStartScreen();
   }
 
   window.addEventListener('keydown', (event) => {
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(key)) event.preventDefault();
+    if (state.scene === 'START' && (key === 'Enter' || key === ' ')) {
+      setupLevel(1);
+      playSound('unlock');
+    }
     if (!event.repeat && key === 'q') rotateSelected(-1);
     if (!event.repeat && key === 'e') rotateSelected(1);
     state.keys.add(key);
@@ -498,9 +536,15 @@
   });
   window.addEventListener('blur', () => state.keys.clear());
   canvas.addEventListener('click', (event) => {
-    playSound('gear');
+    if (state.scene === 'START') {
+      setupLevel(1);
+      playSound('unlock');
+      return;
+    }
     const bounds = canvas.getBoundingClientRect();
-    selectGearAt((event.clientX - bounds.left) * W / bounds.width, (event.clientY - bounds.top) * H / bounds.height);
+    const index = selectGearAt((event.clientX - bounds.left) * W / bounds.width, (event.clientY - bounds.top) * H / bounds.height);
+    if (index >= 0) rotateSelected(-1);
+    else playSound('gear');
   });
   canvas.addEventListener('contextmenu', (event) => {
     event.preventDefault();
