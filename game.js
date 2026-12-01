@@ -50,6 +50,10 @@
     state.transition = 0;
   }
 
+  function normalizeAngle(angle) {
+    return ((angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  }
+
   function setupLevel(level) {
     state.level = level;
     state.scene = level === 1 ? 'LEVEL1' : 'LEVEL2';
@@ -258,10 +262,15 @@
       } else {
         const phase = ((state.elapsed + hazard.phase) % hazard.period) / hazard.period;
         const active = phase > .25 && phase < .62;
+        const warning = phase > .16 && phase <= .25;
         ctx.fillStyle = '#4c3624';
         ctx.fillRect(hazard.x - 26, hazard.y, 52, 18);
-        ctx.fillStyle = '#8d693d';
+        ctx.fillStyle = warning ? '#d49b4f' : '#8d693d';
         ctx.fillRect(hazard.x - 22, hazard.y + 3, 44, 8);
+        if (warning) {
+          ctx.fillStyle = `rgba(242, 174, 76, ${.16 + Math.sin(state.elapsed * 16) * .1})`;
+          ctx.fillRect(hazard.x - 28, hazard.y - 7, 56, 16);
+        }
         if (active) {
           const height = 30 + Math.sin(state.elapsed * 17 + hazard.phase) * 7;
           ctx.fillStyle = 'rgba(255, 116, 61, .38)';
@@ -427,7 +436,7 @@
       if (visited.has(index)) return;
       visited.add(index);
       const gear = state.gears[index];
-      gear.angle = (gear.angle || 0) + amount;
+      gear.angle = normalizeAngle((gear.angle || 0) + amount);
       (gear.links || []).forEach((linkedIndex) => {
         const linked = state.gears[linkedIndex];
         if (linked) propagate(linkedIndex, -amount * gear.radius / linked.radius);
