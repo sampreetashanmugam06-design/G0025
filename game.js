@@ -98,6 +98,11 @@
   function update(dt) {
     state.elapsed += dt;
     state.anim += dt;
+    if (state.scene === 'TRANSITION') {
+      state.transition -= dt;
+      if (state.transition <= 0) setupLevel(2);
+      return;
+    }
     if (state.elapsed >= nextTick) {
       playSound('tick');
       nextTick = state.elapsed + 1;
@@ -118,19 +123,25 @@
     }
     state.player.x = Math.max(54, Math.min(W - 54, state.player.x));
     state.player.y = Math.max(90, Math.min(H - 58, state.player.y));
-    evaluateSynchronization();
+    evaluateSynchronization(dt);
+    if (state.level === 1 && state.door.open >= 1 && state.scene === 'LEVEL1') {
+      state.score += 500;
+      state.scene = 'TRANSITION';
+      state.transition = 2.2;
+    }
   }
 
-  function evaluateSynchronization() {
+  function evaluateSynchronization(dt) {
     state.gears.forEach((gear) => {
       const difference = Math.atan2(Math.sin(gear.angle || 0), Math.cos(gear.angle || 0));
       gear.synced = Math.abs(difference) < 0.075;
     });
     if (state.gears.length && state.gears.every((gear) => gear.synced)) {
       if (state.door.open === 0) playSound('unlock');
-      state.door.open = Math.min(1, state.door.open + 0.8 / 60);
+      if (state.level === 1) state.tutorialStep = 3;
+      state.door.open = Math.min(1, state.door.open + 0.8 * dt);
     } else {
-      state.door.open = Math.max(0, state.door.open - 0.25 / 60);
+      state.door.open = Math.max(0, state.door.open - 0.25 * dt);
     }
   }
 
@@ -189,6 +200,19 @@
     ctx.fillStyle = '#c9baa1';
     ctx.font = '11px "DM Sans", sans-serif';
     ctx.fillText(step.text, 67, 116, 225);
+  }
+
+  function drawTransition() {
+    if (state.scene !== 'TRANSITION') return;
+    ctx.fillStyle = 'rgba(12, 9, 7, .82)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#e6c576';
+    ctx.font = 'bold 27px Georgia';
+    ctx.fillText('FIRST LOCK RELEASED', W / 2, H / 2 - 8);
+    ctx.fillStyle = '#d1bea0';
+    ctx.font = '12px "DM Mono", monospace';
+    ctx.fillText('THE LOWER CLOCKWORK IS WAKING…', W / 2, H / 2 + 23);
   }
 
   function drawPlayer() {
@@ -368,6 +392,7 @@
     state.gears.forEach(drawGear);
     drawPlayer();
     drawTutorial();
+    drawTransition();
   }
 
   window.addEventListener('keydown', (event) => {
