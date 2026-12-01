@@ -66,6 +66,14 @@
     }
     state.player.x = Math.max(54, Math.min(W - 54, state.player.x));
     state.player.y = Math.max(90, Math.min(H - 58, state.player.y));
+    evaluateSynchronization();
+  }
+
+  function evaluateSynchronization() {
+    state.gears.forEach((gear) => {
+      const difference = Math.atan2(Math.sin(gear.angle || 0), Math.cos(gear.angle || 0));
+      gear.synced = Math.abs(difference) < 0.075;
+    });
   }
 
   function drawPlayer() {
@@ -164,6 +172,16 @@
     const root = outer * 0.83;
     ctx.save();
     ctx.translate(gear.x, gear.y);
+    if (gear.synced) {
+      ctx.beginPath();
+      ctx.arc(0, 0, outer + 8, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(170, 214, 143, .75)';
+      ctx.lineWidth = 3;
+      ctx.shadowColor = '#a8d58b';
+      ctx.shadowBlur = 15;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
     ctx.rotate(gear.angle || 0);
     ctx.beginPath();
     for (let i = 0; i < teeth * 4; i++) {
