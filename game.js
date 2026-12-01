@@ -115,7 +115,42 @@
     ctx.stroke();
     ctx.beginPath();
     ctx.arc(0, 0, root * .7, 0, Math.PI * 2);
-    ctx.fillStyle = '#302319';
+    const dialRadius = root * .68;
+    ctx.fillStyle = '#d9c89f';
+    ctx.fill();
+    ctx.strokeStyle = '#3c2b1c';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    for (let mark = 0; mark < 12; mark++) {
+      const angle = mark * Math.PI / 6 - Math.PI / 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(angle) * dialRadius * .78, Math.sin(angle) * dialRadius * .78);
+      ctx.lineTo(Math.cos(angle) * dialRadius * .91, Math.sin(angle) * dialRadius * .91);
+      ctx.strokeStyle = '#543e26';
+      ctx.lineWidth = mark % 3 === 0 ? 2 : 1;
+      ctx.stroke();
+      ctx.fillStyle = '#49361f';
+      ctx.font = `bold ${Math.max(7, dialRadius * .17)}px Georgia`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(mark || 12), Math.cos(angle) * dialRadius * .68, Math.sin(angle) * dialRadius * .68);
+    }
+    ctx.beginPath();
+    ctx.moveTo(0, -dialRadius * .88);
+    ctx.lineTo(0, -dialRadius * .63);
+    ctx.strokeStyle = '#f6d487';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    const handAngle = (gear.angle || 0) - Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(handAngle) * dialRadius * .5, Math.sin(handAngle) * dialRadius * .5);
+    ctx.strokeStyle = '#762f24';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 3, 0, Math.PI * 2);
+    ctx.fillStyle = '#452d1d';
     ctx.fill();
     ctx.restore();
   }
