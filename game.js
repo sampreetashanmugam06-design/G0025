@@ -93,6 +93,26 @@
     ctx.restore();
   }
 
+  function rotateSelected(direction) {
+    const gear = state.gears[state.selected];
+    if (!gear) return;
+    gear.angle = (gear.angle || 0) + direction * Math.PI / 6;
+  }
+
+  function selectGearAt(x, y) {
+    let nearest = -1;
+    let distance = Infinity;
+    state.gears.forEach((gear, index) => {
+      const gap = Math.hypot(x - gear.x, y - gear.y);
+      if (gap <= gear.radius + 14 && gap < distance) {
+        nearest = index;
+        distance = gap;
+      }
+    });
+    if (nearest >= 0) state.selected = nearest;
+    return nearest;
+  }
+
   function drawVault() {
     const wall = ctx.createLinearGradient(0, 0, 0, H);
     wall.addColorStop(0, '#32271d');
@@ -205,6 +225,8 @@
   window.addEventListener('keydown', (event) => {
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(key)) event.preventDefault();
+    if (!event.repeat && key === 'q') rotateSelected(-1);
+    if (!event.repeat && key === 'e') rotateSelected(1);
     state.keys.add(key);
   });
   window.addEventListener('keyup', (event) => {
@@ -212,6 +234,16 @@
     state.keys.delete(key);
   });
   window.addEventListener('blur', () => state.keys.clear());
+  canvas.addEventListener('click', (event) => {
+    const bounds = canvas.getBoundingClientRect();
+    selectGearAt((event.clientX - bounds.left) * W / bounds.width, (event.clientY - bounds.top) * H / bounds.height);
+  });
+  canvas.addEventListener('contextmenu', (event) => {
+    event.preventDefault();
+    const bounds = canvas.getBoundingClientRect();
+    const index = selectGearAt((event.clientX - bounds.left) * W / bounds.width, (event.clientY - bounds.top) * H / bounds.height);
+    if (index >= 0) rotateSelected(1);
+  });
 
   function frame(timestamp) {
     const dt = Math.min((timestamp - (state.lastFrame || timestamp)) / 1000, 0.05);
