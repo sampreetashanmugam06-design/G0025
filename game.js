@@ -94,9 +94,20 @@
   }
 
   function rotateSelected(direction) {
-    const gear = state.gears[state.selected];
-    if (!gear) return;
-    gear.angle = (gear.angle || 0) + direction * Math.PI / 6;
+    if (!state.gears[state.selected]) return;
+    const delta = direction * Math.PI / 6;
+    const visited = new Set();
+    const propagate = (index, amount) => {
+      if (visited.has(index)) return;
+      visited.add(index);
+      const gear = state.gears[index];
+      gear.angle = (gear.angle || 0) + amount;
+      (gear.links || []).forEach((linkedIndex) => {
+        const linked = state.gears[linkedIndex];
+        if (linked) propagate(linkedIndex, -amount * gear.radius / linked.radius);
+      });
+    };
+    propagate(state.selected, delta);
   }
 
   function selectGearAt(x, y) {
