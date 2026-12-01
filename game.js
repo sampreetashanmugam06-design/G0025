@@ -148,6 +148,30 @@
     }
   }
 
+  const tutorialSteps = [
+    { title: '01 / MEET YOUR ENGINEER', text: 'Use WASD or the arrow keys to walk the vault floor.' },
+    { title: '02 / TURN THE MESH', text: 'Select a clock, then tap Q / E to turn it. Linked gears move together.' },
+    { title: '03 / FIND HIGH NOON', text: 'Align all three hands with their bright brass 12 o’clock notches.' },
+    { title: '04 / OPEN THE VAULT', text: 'When every pin glows green, walk to the final door.' }
+  ];
+
+  function drawTutorial() {
+    if (state.scene !== 'LEVEL1') return;
+    const step = tutorialSteps[Math.min(state.tutorialStep, tutorialSteps.length - 1)];
+    ctx.fillStyle = 'rgba(24, 18, 13, .92)';
+    ctx.fillRect(54, 72, 254, 67);
+    ctx.strokeStyle = '#957144';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(54.5, 72.5, 253, 66);
+    ctx.fillStyle = '#e0bd79';
+    ctx.font = '10px "DM Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(step.title, 67, 94);
+    ctx.fillStyle = '#c9baa1';
+    ctx.font = '11px "DM Sans", sans-serif';
+    ctx.fillText(step.text, 67, 116, 225);
+  }
+
   function drawPlayer() {
     const p = state.player;
     ctx.save();
@@ -323,6 +347,7 @@
     drawDoor();
     state.gears.forEach(drawGear);
     drawPlayer();
+    drawTutorial();
   }
 
   window.addEventListener('keydown', (event) => {
