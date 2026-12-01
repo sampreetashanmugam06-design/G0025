@@ -63,7 +63,13 @@
       { x: 340, y: 306, radius: 49, angle: Math.PI / 3, links: [1] },
       { x: 500, y: 306, radius: 49, angle: -Math.PI / 3, links: [0, 2] },
       { x: 660, y: 306, radius: 49, angle: Math.PI / 3, links: [1] }
-    ] : [];
+    ] : [
+      { x: 220, y: 300, radius: 42, angle: Math.PI / 3, links: [1] },
+      { x: 360, y: 300, radius: 42, angle: -Math.PI / 3, links: [0, 2] },
+      { x: 500, y: 300, radius: 42, angle: Math.PI / 3, links: [1, 3] },
+      { x: 640, y: 300, radius: 42, angle: -Math.PI / 3, links: [2, 4] },
+      { x: 780, y: 300, radius: 42, angle: Math.PI / 3, links: [3] }
+    ];
     state.hazards = level === 2 ? [
       { type: 'pendulum', x: 500, y: 112, length: 205, phase: 0 },
       { type: 'vent', x: 245, y: 490, phase: 0, period: 4.2 },
