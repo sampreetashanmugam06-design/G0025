@@ -145,6 +145,9 @@
       state.score += 500;
       state.scene = 'TRANSITION';
       state.transition = 2.2;
+    } else if (state.level === 2 && state.door.open >= 1 && state.scene === 'LEVEL2') {
+      state.score += 1000;
+      state.scene = 'WIN';
     }
   }
 
@@ -354,6 +357,29 @@
     ctx.fillText('NO TWO TICKS ALIKE', W / 2, 494);
   }
 
+  function drawEndScreen() {
+    if (state.scene !== 'WIN' && state.scene !== 'LOSE') return;
+    const won = state.scene === 'WIN';
+    ctx.fillStyle = 'rgba(17, 12, 9, .88)';
+    ctx.fillRect(38, 38, W - 76, H - 76);
+    ctx.strokeStyle = won ? '#a7bd82' : '#a05f48';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(51.5, 51.5, W - 103, H - 103);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = won ? '#d9e3ad' : '#df9674';
+    ctx.font = '11px "DM Mono", monospace';
+    ctx.fillText(won ? 'BOTH VAULTS RELEASED' : 'THE CLOCKWORK FALLS SILENT', W / 2, 177);
+    ctx.fillStyle = '#f1dfbf';
+    ctx.font = 'bold 42px Georgia';
+    ctx.fillText(won ? 'A Perfect Mechanism' : 'Time Has Run Out', W / 2, 235);
+    ctx.fillStyle = '#d9c8a9';
+    ctx.font = '12px "DM Mono", monospace';
+    ctx.fillText(`FINAL SCORE  /  ${String(state.score).padStart(4, '0')}`, W / 2, 296);
+    ctx.fillStyle = '#edca79';
+    ctx.font = 'bold 12px "DM Mono", monospace';
+    ctx.fillText('PRESS R OR CLICK RESTART TO PLAY AGAIN', W / 2, 375);
+  }
+
   function updateHud() {
     const active = state.scene === 'LEVEL1' || state.scene === 'LEVEL2' || state.scene === 'TRANSITION';
     ui.level.textContent = active ? `LEVEL ${state.level}` : '—';
@@ -550,6 +576,7 @@
     drawTutorial();
     drawTransition();
     drawStartScreen();
+    drawEndScreen();
   }
 
   window.addEventListener('keydown', (event) => {
@@ -559,6 +586,7 @@
       setupLevel(1);
       playSound('unlock');
     }
+    if (key === 'r') reset();
     if (!event.repeat && key === 'q') rotateSelected(-1);
     if (!event.repeat && key === 'e') rotateSelected(1);
     state.keys.add(key);
