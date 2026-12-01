@@ -51,6 +51,46 @@
   function update(dt) {
     state.elapsed += dt;
     state.anim += dt;
+    const speed = 180;
+    let dx = 0;
+    let dy = 0;
+    if (state.keys.has('ArrowLeft') || state.keys.has('a')) dx -= 1;
+    if (state.keys.has('ArrowRight') || state.keys.has('d')) dx += 1;
+    if (state.keys.has('ArrowUp') || state.keys.has('w')) dy -= 1;
+    if (state.keys.has('ArrowDown') || state.keys.has('s')) dy += 1;
+    if (dx || dy) {
+      const length = Math.hypot(dx, dy);
+      state.player.x += dx / length * speed * dt;
+      state.player.y += dy / length * speed * dt;
+      if (dx) state.player.facing = Math.sign(dx);
+    }
+    state.player.x = Math.max(54, Math.min(W - 54, state.player.x));
+    state.player.y = Math.max(90, Math.min(H - 58, state.player.y));
+  }
+
+  function drawPlayer() {
+    const p = state.player;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.scale(p.facing, 1);
+    ctx.fillStyle = 'rgba(0,0,0,.4)';
+    ctx.beginPath();
+    ctx.ellipse(0, 18, 14, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#6f4a30';
+    ctx.fillRect(-10, -5, 20, 19);
+    ctx.fillStyle = '#b88b51';
+    ctx.fillRect(-12, -9, 24, 5);
+    ctx.beginPath();
+    ctx.arc(0, -16, 9, 0, Math.PI * 2);
+    ctx.fillStyle = '#d5b77f';
+    ctx.fill();
+    ctx.fillStyle = '#34251b';
+    ctx.fillRect(-10, -21, 20, 4);
+    ctx.fillRect(-7, -27, 14, 7);
+    ctx.fillStyle = '#edca79';
+    ctx.fillRect(2, -17, 3, 3);
+    ctx.restore();
   }
 
   function drawVault() {
@@ -159,7 +199,19 @@
     ctx.clearRect(0, 0, W, H);
     drawVault();
     state.gears.forEach(drawGear);
+    drawPlayer();
   }
+
+  window.addEventListener('keydown', (event) => {
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(key)) event.preventDefault();
+    state.keys.add(key);
+  });
+  window.addEventListener('keyup', (event) => {
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    state.keys.delete(key);
+  });
+  window.addEventListener('blur', () => state.keys.clear());
 
   function frame(timestamp) {
     const dt = Math.min((timestamp - (state.lastFrame || timestamp)) / 1000, 0.05);
