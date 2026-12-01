@@ -74,6 +74,44 @@
       const difference = Math.atan2(Math.sin(gear.angle || 0), Math.cos(gear.angle || 0));
       gear.synced = Math.abs(difference) < 0.075;
     });
+    if (state.gears.length && state.gears.every((gear) => gear.synced)) {
+      state.door.open = Math.min(1, state.door.open + 0.8 / 60);
+    } else {
+      state.door.open = Math.max(0, state.door.open - 0.25 / 60);
+    }
+  }
+
+  function drawDoor() {
+    const x = 850;
+    const y = 245;
+    const w = 88;
+    const h = 186;
+    ctx.fillStyle = '#090807';
+    ctx.fillRect(x - 9, y - 10, w + 18, h + 18);
+    ctx.fillStyle = '#704c2d';
+    ctx.fillRect(x - 5, y - 6, w + 10, h + 12);
+    ctx.fillStyle = '#32251a';
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = '#c69a55';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x + 5, y + 5, w - 10, h - 10);
+    ctx.beginPath();
+    ctx.arc(x + w / 2, y + h / 2, 28, 0, Math.PI * 2);
+    ctx.strokeStyle = '#aa8046';
+    ctx.stroke();
+    for (let bolt = 0; bolt < 3; bolt++) {
+      const offset = state.door.open * 46;
+      ctx.fillStyle = '#d7b16b';
+      ctx.fillRect(x + 12 + bolt * 28 + offset, y + h / 2 - 3, 17, 6);
+      ctx.fillStyle = '#f1d48b';
+      ctx.beginPath();
+      ctx.arc(x + 19 + bolt * 28 + offset, y + h / 2, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (state.door.open > .9) {
+      ctx.fillStyle = `rgba(224, 185, 102, ${.12 + Math.sin(state.anim * 4) * .04})`;
+      ctx.fillRect(x + 5, y + 5, w - 10, h - 10);
+    }
   }
 
   function drawPlayer() {
@@ -247,6 +285,7 @@
   function render() {
     ctx.clearRect(0, 0, W, H);
     drawVault();
+    drawDoor();
     state.gears.forEach(drawGear);
     drawPlayer();
   }
