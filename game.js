@@ -15,6 +15,8 @@
   };
   const W = canvas.width;
   const H = canvas.height;
+  let audioContext;
+  let nextTick = 0;
   const state = {
     scene: 'START',
     level: 1,
@@ -48,9 +50,40 @@
     state.transition = 0;
   }
 
+  function playSound(kind) {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+    if (!audioContext) audioContext = new Audio();
+    if (audioContext.state === 'suspended') audioContext.resume();
+    const now = audioContext.currentTime;
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    const settings = {
+      tick: [920, .025, 'square'],
+      gear: [kind === 'zap' ? 170 : 310, kind === 'zap' ? .14 : .075, 'sawtooth'],
+      unlock: [kind === 'unlock' ? 520 : 310, .22, 'triangle']
+    };
+    const [frequency, duration, waveform] = settings[kind] || settings.gear;
+    oscillator.type = waveform;
+    oscillator.frequency.setValueAtTime(frequency, now);
+    if (kind === 'unlock') oscillator.frequency.exponentialRampToValueAtTime(980, now + duration);
+    if (kind === 'zap') oscillator.frequency.exponentialRampToValueAtTime(65, now + duration);
+    gain.gain.setValueAtTime(.0001, now);
+    gain.gain.exponentialRampToValueAtTime(kind === 'tick' ? .035 : .09, now + .008);
+    gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.start(now);
+    oscillator.stop(now + duration + .02);
+  }
+
   function update(dt) {
     state.elapsed += dt;
     state.anim += dt;
+    if (state.elapsed >= nextTick) {
+      playSound('tick');
+      nextTick = state.elapsed + 1;
+    }
     const speed = 180;
     let dx = 0;
     let dy = 0;
@@ -75,6 +108,7 @@
       gear.synced = Math.abs(difference) < 0.075;
     });
     if (state.gears.length && state.gears.every((gear) => gear.synced)) {
+      if (state.door.open === 0) playSound('unlock');
       state.door.open = Math.min(1, state.door.open + 0.8 / 60);
     } else {
       state.door.open = Math.max(0, state.door.open - 0.25 / 60);
@@ -154,6 +188,7 @@
       });
     };
     propagate(state.selected, delta);
+    playSound('gear');
   }
 
   function selectGearAt(x, y) {
@@ -303,11 +338,13 @@
   });
   window.addEventListener('blur', () => state.keys.clear());
   canvas.addEventListener('click', (event) => {
+    playSound('gear');
     const bounds = canvas.getBoundingClientRect();
     selectGearAt((event.clientX - bounds.left) * W / bounds.width, (event.clientY - bounds.top) * H / bounds.height);
   });
   canvas.addEventListener('contextmenu', (event) => {
     event.preventDefault();
+    playSound('gear');
     const bounds = canvas.getBoundingClientRect();
     const index = selectGearAt((event.clientX - bounds.left) * W / bounds.width, (event.clientY - bounds.top) * H / bounds.height);
     if (index >= 0) rotateSelected(1);
