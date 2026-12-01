@@ -64,15 +64,15 @@
     state.player.y = 465;
     state.selected = 0;
     state.gears = level === 1 ? [
-      { x: 340, y: 306, radius: 49, angle: Math.PI / 3, links: [1] },
-      { x: 500, y: 306, radius: 49, angle: -Math.PI / 3, links: [0, 2] },
-      { x: 660, y: 306, radius: 49, angle: Math.PI / 3, links: [1] }
+      { x: 335, y: 306, radius: 49, angle: Math.PI / 3, links: [1] },
+      { x: 433, y: 306, radius: 49, angle: -Math.PI / 3, links: [0, 2] },
+      { x: 531, y: 306, radius: 49, angle: Math.PI / 3, links: [1] }
     ] : [
-      { x: 220, y: 300, radius: 42, angle: Math.PI / 3, links: [1] },
-      { x: 360, y: 300, radius: 42, angle: -Math.PI / 3, links: [0, 2] },
-      { x: 500, y: 300, radius: 42, angle: Math.PI / 3, links: [1, 3] },
-      { x: 640, y: 300, radius: 42, angle: -Math.PI / 3, links: [2, 4] },
-      { x: 780, y: 300, radius: 42, angle: Math.PI / 3, links: [3] }
+      { x: 300, y: 300, radius: 42, angle: Math.PI / 3, links: [1] },
+      { x: 384, y: 300, radius: 42, angle: -Math.PI / 3, links: [0, 2] },
+      { x: 468, y: 300, radius: 42, angle: Math.PI / 3, links: [1, 3] },
+      { x: 552, y: 300, radius: 42, angle: -Math.PI / 3, links: [2] },
+      { x: 636, y: 300, radius: 42, angle: Math.PI / 6, links: [] }
     ];
     state.hazards = level === 2 ? [
       { type: 'pendulum', x: 500, y: 112, length: 205, phase: 0 },
@@ -145,11 +145,12 @@
     state.player.invulnerable = Math.max(0, state.player.invulnerable - dt);
     checkHazardCollisions();
     evaluateSynchronization(dt);
-    if (state.level === 1 && state.door.open >= 1 && state.scene === 'LEVEL1') {
+    const reachedDoor = Math.hypot(state.player.x - 880, state.player.y - 338) < 80;
+    if (state.level === 1 && state.door.open >= 1 && reachedDoor && state.scene === 'LEVEL1') {
       state.score += 500;
       state.scene = 'TRANSITION';
       state.transition = 2.2;
-    } else if (state.level === 2 && state.door.open >= 1 && state.scene === 'LEVEL2') {
+    } else if (state.level === 2 && state.door.open >= 1 && reachedDoor && state.scene === 'LEVEL2') {
       state.score += 1000;
       state.scene = 'WIN';
     }
@@ -204,15 +205,20 @@
     ctx.fillRect(x - 9, y - 10, w + 18, h + 18);
     ctx.fillStyle = '#704c2d';
     ctx.fillRect(x - 5, y - 6, w + 10, h + 12);
+    const panelOffset = state.door.open * (w * .46);
     ctx.fillStyle = '#32251a';
-    ctx.fillRect(x, y, w, h);
+    ctx.fillRect(x - panelOffset, y, w / 2, h);
+    ctx.fillRect(x + w / 2 + panelOffset, y, w / 2, h);
     ctx.strokeStyle = '#c69a55';
     ctx.lineWidth = 2;
-    ctx.strokeRect(x + 5, y + 5, w - 10, h - 10);
-    ctx.beginPath();
-    ctx.arc(x + w / 2, y + h / 2, 28, 0, Math.PI * 2);
-    ctx.strokeStyle = '#aa8046';
-    ctx.stroke();
+    ctx.strokeRect(x + 4 - panelOffset, y + 5, w / 2 - 4, h - 10);
+    ctx.strokeRect(x + w / 2 + panelOffset, y + 5, w / 2 - 4, h - 10);
+    if (state.door.open < .9) {
+      ctx.beginPath();
+      ctx.arc(x + w / 2, y + h / 2, 28, 0, Math.PI * 2);
+      ctx.strokeStyle = '#aa8046';
+      ctx.stroke();
+    }
     for (let bolt = 0; bolt < 3; bolt++) {
       const offset = state.door.open * 46;
       ctx.fillStyle = '#d7b16b';
@@ -353,7 +359,7 @@
     ctx.fillStyle = '#d9c8a9';
     ctx.font = '11px "DM Mono", monospace';
     ctx.fillText('LEVEL I  /  3 COUPLED CLOCKS  /  A GUIDED FIRST LOCK', W / 2, 274);
-    ctx.fillText('LEVEL II  /  5 INTERLOCKED CLOCKS  /  PENDULUMS & STEAM', W / 2, 300);
+    ctx.fillText('LEVEL II  /  5 CLOCKS & MESHES  /  PENDULUMS & STEAM', W / 2, 300);
     ctx.fillStyle = '#9c8b73';
     ctx.font = '10px "DM Mono", monospace';
     ctx.fillText('WASD / ARROWS MOVE     CLICK CLOCK TO TURN CCW     Q / E ROTATE', W / 2, 365);
@@ -501,6 +507,13 @@
     const root = outer * 0.83;
     ctx.save();
     ctx.translate(gear.x, gear.y);
+    if (state.gears[state.selected] === gear) {
+      ctx.beginPath();
+      ctx.arc(0, 0, outer + 4, 0, Math.PI * 2);
+      ctx.strokeStyle = '#edca79';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
     if (gear.synced) {
       ctx.beginPath();
       ctx.arc(0, 0, outer + 8, 0, Math.PI * 2);
