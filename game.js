@@ -64,6 +64,11 @@
       { x: 500, y: 306, radius: 49, angle: -Math.PI / 3, links: [0, 2] },
       { x: 660, y: 306, radius: 49, angle: Math.PI / 3, links: [1] }
     ] : [];
+    state.hazards = level === 2 ? [
+      { type: 'pendulum', x: 500, y: 112, length: 205, phase: 0 },
+      { type: 'vent', x: 245, y: 490, phase: 0, period: 4.2 },
+      { type: 'vent', x: 755, y: 490, phase: 2.1, period: 4.2 }
+    ] : [];
     state.tutorialStep = 0;
     state.elapsed = 0;
   }
@@ -176,6 +181,55 @@
       ctx.fillStyle = `rgba(224, 185, 102, ${.12 + Math.sin(state.anim * 4) * .04})`;
       ctx.fillRect(x + 5, y + 5, w - 10, h - 10);
     }
+  }
+
+  function drawHazards() {
+    state.hazards.forEach((hazard) => {
+      if (hazard.type === 'pendulum') {
+        const angle = Math.sin(state.elapsed * 1.15) * .63;
+        const endX = hazard.x + Math.sin(angle) * hazard.length;
+        const endY = hazard.y + Math.cos(angle) * hazard.length;
+        ctx.beginPath();
+        ctx.moveTo(hazard.x, hazard.y);
+        ctx.lineTo(endX, endY);
+        ctx.strokeStyle = '#b18a51';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(endX, endY, 20, 0, Math.PI * 2);
+        ctx.fillStyle = '#43301e';
+        ctx.fill();
+        ctx.strokeStyle = '#d7aa5d';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(endX - 18, endY - 5);
+        ctx.lineTo(endX + 18, endY + 5);
+        ctx.moveTo(endX - 18, endY + 5);
+        ctx.lineTo(endX + 18, endY - 5);
+        ctx.strokeStyle = '#e0c58f';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(hazard.x, hazard.y, 8, 0, Math.PI * 2);
+        ctx.fillStyle = '#e2bd73';
+        ctx.fill();
+      } else {
+        const phase = ((state.elapsed + hazard.phase) % hazard.period) / hazard.period;
+        const active = phase > .25 && phase < .62;
+        ctx.fillStyle = '#4c3624';
+        ctx.fillRect(hazard.x - 26, hazard.y, 52, 18);
+        ctx.fillStyle = '#8d693d';
+        ctx.fillRect(hazard.x - 22, hazard.y + 3, 44, 8);
+        if (active) {
+          const height = 30 + Math.sin(state.elapsed * 17 + hazard.phase) * 7;
+          ctx.fillStyle = 'rgba(255, 116, 61, .38)';
+          ctx.fillRect(hazard.x - 24, hazard.y - height, 48, height);
+          ctx.fillStyle = 'rgba(255, 166, 82, .9)';
+          ctx.fillRect(hazard.x - 12, hazard.y - height + 5, 24, height - 5);
+        }
+      }
+    });
   }
 
   const tutorialSteps = [
@@ -389,6 +443,7 @@
     ctx.clearRect(0, 0, W, H);
     drawVault();
     drawDoor();
+    drawHazards();
     state.gears.forEach(drawGear);
     drawPlayer();
     drawTutorial();
