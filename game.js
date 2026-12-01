@@ -128,11 +128,39 @@
     }
     state.player.x = Math.max(54, Math.min(W - 54, state.player.x));
     state.player.y = Math.max(90, Math.min(H - 58, state.player.y));
+    state.player.invulnerable = Math.max(0, state.player.invulnerable - dt);
+    checkHazardCollisions();
     evaluateSynchronization(dt);
     if (state.level === 1 && state.door.open >= 1 && state.scene === 'LEVEL1') {
       state.score += 500;
       state.scene = 'TRANSITION';
       state.transition = 2.2;
+    }
+  }
+
+  function checkHazardCollisions() {
+    if (state.level !== 2 || state.player.invulnerable > 0) return;
+    const p = state.player;
+    for (const hazard of state.hazards) {
+      let hit = false;
+      if (hazard.type === 'pendulum') {
+        const angle = Math.sin(state.elapsed * 1.15) * .63;
+        const x = hazard.x + Math.sin(angle) * hazard.length;
+        const y = hazard.y + Math.cos(angle) * hazard.length;
+        hit = Math.hypot(p.x - x, p.y - y) < 30;
+      } else {
+        const phase = ((state.elapsed + hazard.phase) % hazard.period) / hazard.period;
+        hit = phase > .25 && phase < .62 && Math.abs(p.x - hazard.x) < 27 && p.y > hazard.y - 46 && p.y < hazard.y + 22;
+      }
+      if (hit) {
+        state.integrity = Math.max(0, state.integrity - 1);
+        state.score = Math.max(0, state.score - 100);
+        p.invulnerable = 1.35;
+        const direction = Math.sign(p.x - (hazard.x || p.x)) || 1;
+        p.x = Math.max(54, Math.min(W - 54, p.x + direction * 34));
+        playSound('zap');
+        break;
+      }
     }
   }
 
@@ -272,6 +300,7 @@
   function drawPlayer() {
     const p = state.player;
     ctx.save();
+    if (p.invulnerable > 0 && Math.floor(state.anim * 12) % 2 === 0) ctx.globalAlpha = .38;
     ctx.translate(p.x, p.y);
     ctx.scale(p.facing, 1);
     ctx.fillStyle = 'rgba(0,0,0,.4)';
