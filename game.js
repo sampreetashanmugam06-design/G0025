@@ -294,6 +294,20 @@
     ctx.fillText(step.text, 67, 116, 225);
   }
 
+  function drawSyncPulse() {
+    if (state.level !== 2 || state.gears.filter((gear) => gear.synced).length !== 4) return;
+    const alpha = .55 + Math.sin(state.anim * 5) * .35;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#f2d27e';
+    ctx.font = 'bold 10px "DM Mono", monospace';
+    ctx.shadowColor = '#e5b955';
+    ctx.shadowBlur = 12;
+    ctx.fillText('FOUR CLOCKS IN PHASE  /  ONE MORE TO GO', W / 2, 78);
+    ctx.restore();
+  }
+
   function drawTransition() {
     if (state.scene !== 'TRANSITION') return;
     ctx.fillStyle = 'rgba(12, 9, 7, .82)';
@@ -531,6 +545,7 @@
     drawDoor();
     drawHazards();
     state.gears.forEach(drawGear);
+    drawSyncPulse();
     drawPlayer();
     drawTutorial();
     drawTransition();
