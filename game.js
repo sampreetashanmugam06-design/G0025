@@ -114,6 +114,10 @@
       if (state.transition <= 0) setupLevel(2);
       return;
     }
+    if (state.scene === 'LEVEL1' || state.scene === 'LEVEL2') {
+      state.time = Math.max(0, state.time - dt);
+      if (state.time <= 0 || state.integrity <= 0) state.scene = 'LOSE';
+    }
     if (state.elapsed >= nextTick) {
       playSound('tick');
       nextTick = state.elapsed + 1;
@@ -336,6 +340,19 @@
     ctx.fillText('NO TWO TICKS ALIKE', W / 2, 494);
   }
 
+  function updateHud() {
+    const active = state.scene === 'LEVEL1' || state.scene === 'LEVEL2' || state.scene === 'TRANSITION';
+    ui.level.textContent = active ? `LEVEL ${state.level}` : '—';
+    ui.levelName.textContent = active ? (state.level === 1 ? 'The First Lock' : 'Pendulum Vault') : 'Awaiting entry';
+    ui.score.textContent = String(state.score).padStart(4, '0');
+    const seconds = Math.ceil(state.time);
+    ui.timer.textContent = active ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : '—:—';
+    const synchronized = state.gears.filter((gear) => gear.synced).length;
+    ui.sync.textContent = state.gears.length ? `${synchronized} / ${state.gears.length}` : '— / —';
+    ui.syncCaption.textContent = synchronized === state.gears.length && state.gears.length ? 'ALL HANDS ALIGNED' : 'ALIGN ALL HANDS';
+    ui.integrity.textContent = state.integrity > 0 ? `${'♥ '.repeat(state.integrity).trim()}${' ·'.repeat(3 - state.integrity)}` : '— · ·';
+  }
+
   function drawPlayer() {
     const p = state.player;
     ctx.save();
@@ -509,6 +526,7 @@
 
   function render() {
     ctx.clearRect(0, 0, W, H);
+    updateHud();
     drawVault();
     drawDoor();
     drawHazards();
