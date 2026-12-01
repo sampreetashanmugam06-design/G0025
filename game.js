@@ -87,9 +87,43 @@
     }
   }
 
+  function drawGear(gear) {
+    const teeth = 12;
+    const outer = gear.radius;
+    const root = outer * 0.83;
+    ctx.save();
+    ctx.translate(gear.x, gear.y);
+    ctx.rotate(gear.angle || 0);
+    ctx.beginPath();
+    for (let i = 0; i < teeth * 4; i++) {
+      const radius = i % 4 < 2 ? outer : root;
+      const angle = i * Math.PI / (teeth * 2);
+      const x = Math.cos(angle) * radius;
+      const y = Math.sin(angle) * radius;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    const metal = ctx.createLinearGradient(-outer, -outer, outer, outer);
+    metal.addColorStop(0, '#d7ad64');
+    metal.addColorStop(.48, '#826039');
+    metal.addColorStop(1, '#3c2b1c');
+    ctx.fillStyle = metal;
+    ctx.strokeStyle = '#e0bd79';
+    ctx.lineWidth = 2;
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, root * .7, 0, Math.PI * 2);
+    ctx.fillStyle = '#302319';
+    ctx.fill();
+    ctx.restore();
+  }
+
   function render() {
     ctx.clearRect(0, 0, W, H);
     drawVault();
+    state.gears.forEach(drawGear);
   }
 
   function frame(timestamp) {
